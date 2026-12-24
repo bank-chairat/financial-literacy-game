@@ -1,0 +1,12 @@
+import * as T from "three"
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js"
+// The Art Museum, 30th Street Station and a tree, built from simple solids.
+const tint = (g, c) => { g = g.index ? g.toNonIndexed() : g; const k = new T.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); g.setAttribute("color", new T.BufferAttribute(a, 3)); g.deleteAttribute("uv"); return g }
+const box = (w, d, y0, y1, x = 0, z = 0, c = "#ffffff") => { const g = new T.BoxGeometry(w, y1 - y0, d); g.translate(x, (y0 + y1) / 2, z); return tint(g, c) }
+const tube = (r0, r1, y0, y1, n, c = "#ffffff", x = 0, z = 0, turn = 0) => { const g = new T.CylinderGeometry(r1, r0, y1 - y0, n, 1); g.rotateY(turn); g.translate(x, (y0 + y1) / 2, z); const q = g.toNonIndexed(); q.computeVertexNormals(); return tint(q, c) }
+/** A roof with two slopes, running along x. */
+const gable = (w, d, y0, y1, x = 0, z = 0, c = "#ffffff") => { const a = w / 2, b = d / 2, P = [[-a, y0, b], [a, y0, b], [a, y1, 0], [-a, y0, b], [a, y1, 0], [-a, y1, 0], [a, y0, -b], [-a, y0, -b], [-a, y1, 0], [a, y0, -b], [-a, y1, 0], [a, y1, 0], [a, y0, b], [a, y0, -b], [a, y1, 0], [-a, y0, -b], [-a, y0, b], [-a, y1, 0]], g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P.flatMap(([i, j, k]) => [i + x, j, k + z]), 3)); g.computeVertexNormals(); return tint(g, c) }
+const join = (...a) => mergeGeometries(a)
+export const TEMPLE = join(box(3.4, 1.5, 0, 0.35, 0, 0, "#efe3c8"), box(1.3, 1.1, 0.35, 1.15, 0, -0.2), box(0.85, 1.3, 0.35, 0.95, -1.2, 0.05), box(0.85, 1.3, 0.35, 0.95, 1.2, 0.05), gable(1.1, 1.5, 0.95, 1.25, -1.2, 0.05, "#9fb0b8"), gable(1.1, 1.5, 0.95, 1.25, 1.2, 0.05, "#9fb0b8"), gable(1.45, 1.5, 1.15, 1.6, 0, -0.1, "#9fb0b8"), ...[-0.5, -0.3, -0.1, 0.1, 0.3, 0.5].map((x) => tube(0.055, 0.05, 0.35, 1.15, 8, "#fff8e8", x, 0.5)), box(2, 0.5, 0, 0.18, 0, 1, "#e6dabd"), box(2.2, 0.4, 0, 0.09, 0, 1.4, "#e6dabd"))
+export const STATION = join(box(2.6, 1.2, 0, 0.7), box(1.8, 0.8, 0.7, 1.05), box(1.9, 0.9, 1.05, 1.1, 0, 0, "#d9cba8"), ...[-0.6, -0.36, -0.12, 0.12, 0.36, 0.6].map((x) => tube(0.06, 0.06, 0, 0.8, 8, "#fff8e8", x, 0.72)), box(1.5, 0.3, 0.8, 0.92, 0, 0.66, "#efe3c8"))
+export const TREE = join(tube(0.06, 0.05, 0, 0.3, 5, "#c9b49a"), (() => { const g = new T.IcosahedronGeometry(0.3, 0); g.scale(1, 1.1, 1); g.translate(0, 0.52, 0); g.computeVertexNormals(); return tint(g, "#ffffff") })())
